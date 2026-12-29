@@ -1,0 +1,19 @@
+﻿FECHA_LOCAL_HONDA: 2026-12-28 18:19:19
+TOOLCHAIN: leanprover/lean4:v4.36.0
+LEAN_ACTIVOS: 0
+EXIT_CODE_1: 0
+'CuadradosMagicos3x3.Nivel3.Seccion8_59.cert_F2_6034961' does not depend on any axioms
+EXIT_CODE_2: 0
+'CuadradosMagicos3x3.Nivel3.Seccion8_59.cert_F2_6034961' does not depend on any axioms
+'CuadradosMagicos3x3.Nivel3.Seccion8_59.motor1_sonido_qr_y_allRange_1025' depends on axioms: [propext, Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_59.motor2_puente_exclusion_F2_6034961_1025' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_59.motor3_obstruccion_universal_mod128_1025' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_59.motor4_necesidad_hipotesis_y_contraste_1025' depends on axioms: [propext,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_59.teorema_1025_maestro_cert_F2_6034961' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

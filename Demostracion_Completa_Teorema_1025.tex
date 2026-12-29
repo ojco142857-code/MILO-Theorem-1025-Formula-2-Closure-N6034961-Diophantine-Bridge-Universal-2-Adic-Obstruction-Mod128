@@ -1,0 +1,254 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\title{\textbf{Demostración completa del Teorema \#1025 de MILO (\texttt{cert\_F2\_6034961})}\\[0.4em]
+\large Cierre de la Fórmula 2 sobre $N_* = 6\,034\,961$, puente diofántico y obstrucción 2-ádica universal módulo 128}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{28 de diciembre de 2026 (Honda, Tolima)}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento presenta la demostración completa, autocontenida y paso a paso del \textbf{Teorema \#1025} del Índice Maestro de MILO (\path{cert_F2_6034961}), extraído de \path{FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean} (Sección~8.59, línea~449), junto con sus cuatro motores estructurales y su Teorema Maestro verificados formalmente en Lean~4.36.0 + Mathlib y contrastados en aritmética exacta con SymPy.
+
+En el problema $9/9$ estrictamente positivo ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve cuadrados distintos y primitivos con las ocho sumas mágicas iguales), los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están cerrados en MILO. En el nivel $N_3$ ($\omega(E) = 3$), la Sección~8.59 analiza la rama $m_0 = 1$ del sector $17 \mid m_G$ ($k_1 = t = 1$, $F = 17^2 = 289$, $F^2 = 17^4 = 83\,521$) para los cuatro candidatos del intervalo $[6\,034\,537,\, 6\,035\,199]$ cuyos factores primos satisfacen todos $p \equiv 1 \pmod 8$:
+\[
+N_* \in \{6\,034\,657,\; 6\,034\,937,\; 6\,034\,961,\; 6\,034\,969\}.
+\]
+El Teorema~\#1025 cierra la \textbf{Fórmula~2} ($g_j = 83\,521 + 4j^2$, $1 \le j \le 102$) para el tercer superviviente, $N_* = 6\,034\,961 = 593 \times 10\,177$.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#1025 y sus motores.}
+Sean \path{esSq16}, \path{esSq9}, \path{esSq5}, \path{esSq7}, \path{esSq11}, \path{esSq13}, \path{esSq19}, \path{esSq23}, \path{esSq29}, \path{esSq31}, \path{esSq37} los predicados booleanos de pertenencia a los residuos cuadráticos módulo los respectivos once módulos, \path{esPosibleSq} su conjunción, \path{allRange} el cuantificador acotado en $\mathbb{N}$, \path{okPar} el verificador cuadrático sin \texttt{Nat.sqrt} y
+\[
+\mathrm{okF2}(N) := \mathrm{allRange}\; 102\; 1\; \bigl(\lambda j \mapsto \mathrm{okPar}\; N\; (83\,521 + 4 j^2)\bigr).
+\]
+Entonces:
+\begin{enumerate}
+\item \textbf{Teorema \#1025 (\texttt{cert\_F2\_6034961}):} $\mathrm{okF2}(6\,034\,961) = \mathrm{true}$.
+\item \textbf{Motor~1 (\texttt{motor1\_sonido\_qr\_y\_allRange\_1025}):} Para todo $x \in \mathbb{N}$, $\mathrm{esPosibleSq}(x^2) = \mathrm{true}$; además, para todo $j \in \mathbb{N}$ con $1 \le j \le 102$, $\mathrm{okPar}(6\,034\,961,\, 83\,521 + 4j^2) = \mathrm{true}$.
+\item \textbf{Motor~2 (\texttt{motor2\_puente\_exclusion\_F2\_6034961\_1025}):} No existen $j \in \{1, \dots, 102\}$ ni enteros $g, K_1, L_1 \in \mathbb{Z}$ con $|g| = 83\,521 + 4j^2$, $17 \nmid g$, $K_1^2 + L_1^2 = 289 \cdot 6\,034\,961$ y $9 K_1^2 + L_1^2 = g^2$.
+\item \textbf{Motor~3 (\texttt{motor3\_obstruccion\_universal\_mod128\_1025}):} Para \emph{todo} entero $j \in \mathbb{Z}$ (sin restricción $1 \le j \le 102$ ni $17 \nmid g$), el sistema $K_1^2 + L_1^2 = 289 \cdot 6\,034\,961$ y $9 K_1^2 + L_1^2 = (83\,521 + 4j^2)^2$ no tiene soluciones enteras $(K_1, L_1) \in \mathbb{Z}^2$.
+\item \textbf{Motor~4 (\texttt{motor4\_necesidad\_hipotesis\_y\_contraste\_1025}):} La hipótesis $17 \nmid g$ es necesaria en \path{contra_de_okPar} (testigo $N = 1$, $g = 17$, $K_1 = 0$, $L_1 = 17$); todo $g_j = 83\,521 + 4j^2$ es impar con extremos $g_1 = 83\,525$ y $g_{102} = 125\,137$; y $6\,034\,961 = 593 \times 10\,177$ con $593 \equiv 10\,177 \equiv 1 \pmod 8$ y $289 \cdot 6\,034\,961 = 1\,744\,103\,729 \equiv 49 \pmod{128}$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+Este resultado cierra incondicionalmente la Fórmula~2 sobre el superviviente $N_* = 6\,034\,961$ en la rama $m_0 = 1$ del sector $17 \mid m_G$ ($k_1 = t = 1$), y además demuestra su imposibilidad para todo $j \in \mathbb{Z}$ vía obstrucción $2$-ádica módulo $128$. No cierra los restantes casos de $N_3$ ni el problema global $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Paso 1: Definición y corrección del filtro cuadrático \texttt{esPosibleSq}}
+
+Para cada módulo $m \in \mathcal{M} = \{16, 9, 5, 7, 11, 13, 19, 23, 29, 31, 37\}$, el conjunto de cuadrados módulo $m$ es $Q_m = \{r^2 \bmod m : 0 \le r < m\}$. En concreto:
+\begin{align*}
+Q_{16} &= \{0, 1, 4, 9\}, &
+Q_9 &= \{0, 1, 4, 7\}, &
+Q_5 &= \{0, 1, 4\}, \\
+Q_7 &= \{0, 1, 2, 4\}, &
+Q_{11} &= \{0, 1, 3, 4, 5, 9\}, &
+Q_{13} &= \{0, 1, 3, 4, 9, 10, 12\}.
+\end{align*}
+De modo análogo se definen $Q_{19}$, $Q_{23}$, $Q_{29}$, $Q_{31}$ y $Q_{37}$ con sus respectivos residuos cuadráticos más el cero.
+
+\medskip
+\noindent\textbf{Lema 1.1 (Corrección modular).}
+Sea $m > 0$ y sea $f : \mathbb{N} \to \mathrm{Bool}$ tal que $f(x) = f(x \bmod m)$ para todo $x \in \mathbb{N}$ y $f((r^2) \bmod m) = \mathrm{true}$ para todo $r \in \{0, \dots, m-1\}$. Entonces $f(x^2) = \mathrm{true}$ para todo $x \in \mathbb{N}$.
+
+\noindent\emph{Demostración.}
+Para cualquier $x \in \mathbb{N}$, sea $r = x \bmod m < m$. Por compatibilidad del producto con el residuo módulo $m$, $(x \cdot x) \bmod m = (r \cdot r) \bmod m$. Luego
+\[
+f(x \cdot x) = f((x \cdot x) \bmod m) = f((r \cdot r) \bmod m) = \mathrm{true}. \qquad \square
+\]
+
+Aplicando el Lema~1.1 a cada uno de los once módulos de $\mathcal{M}$ —donde la comprobación finita sobre $r \in \mathrm{Fin}\; m$ se cierra por evaluación exacta— se obtiene inmediatamente que $\mathrm{esPosibleSq}(x \cdot x) = \mathrm{true}$ para todo $x \in \mathbb{N}$.
+
+\section{Paso 2: Corrección de \texttt{allRange} y certificación del Teorema \#1025}
+
+La función recursiva $\mathrm{allRange}\; n\; s\; p$ se define por inducción sobre $n$:
+\[
+\mathrm{allRange}\; 0\; s\; p = \mathrm{true}, \qquad
+\mathrm{allRange}\; (k+1)\; s\; p = p(s) \land \mathrm{allRange}\; k\; (s+1)\; p.
+\]
+
+\medskip
+\noindent\textbf{Lema 2.1 (Corrección de \texttt{allRange}).}
+Si $\mathrm{allRange}\; n\; s\; p = \mathrm{true}$, entonces $p(x) = \mathrm{true}$ para todo $x \in \mathbb{N}$ con $s \le x < s + n$.
+
+\noindent\emph{Demostración.}
+Procedemos por inducción en $n$ generalizando $s$:
+\begin{itemize}
+\item Si $n = 0$, la hipótesis $s \le x < s$ es imposible.
+\item Si $n = k + 1$, de $p(s) \land \mathrm{allRange}\; k\; (s+1)\; p = \mathrm{true}$ se deducen $p(s) = \mathrm{true}$ y $\mathrm{allRange}\; k\; (s+1)\; p = \mathrm{true}$. Dado $s \le x < s + k + 1$, o bien $x = s$ (y resulta $p(x) = p(s) = \mathrm{true}$), o bien $s + 1 \le x < (s + 1) + k$, en cuyo caso la hipótesis inductiva entrega $p(x) = \mathrm{true}$. $\square$
+\end{itemize}
+
+Para el Teorema~\#1025 (\path{cert_F2_6034961}), el núcleo de Lean~4 evalúa por reducción simbólica \texttt{by decide} la conjunción finita $\mathrm{okF2}(6\,034\,961) = \mathrm{allRange}\; 102\; 1\; (\lambda j \mapsto \mathrm{okPar}\; 6\,034\,961\; (83\,521 + 4j^2)) = \mathrm{true}$, sin depender de ningún axioma. Combinando este hecho con los Lemas~1.1 y~2.1 queda demostrado el \textbf{Motor~1}: para todo $j \in \{1, \dots, 102\}$,
+\[
+\mathrm{okPar}(6\,034\,961,\, 83\,521 + 4j^2) = \mathrm{true}.
+\]
+
+\section{Paso 3: Puente diofántico \texttt{contra\_de\_okPar} y demostración del Motor 2}
+
+Supongamos que existen $N \in \mathbb{N}$ y enteros $g, K_1, L_1 \in \mathbb{Z}$ tales que $|g|$ es impar, $17 \nmid g$,
+\[
+K_1^2 + L_1^2 = 289 N, \qquad 9 K_1^2 + L_1^2 = g^2,
+\]
+y además $\mathrm{okPar}(N, |g|) = \mathrm{true}$. Denotemos $g_{\mathbb{N}} = |g|$, $k_{\mathbb{N}} = |K_1|$, $l_{\mathbb{N}} = |L_1| \in \mathbb{N}$ y $T = 289 N$. Usando la identidad $|a|^2 = a^2$ en $\mathbb{Z}$ y proyectando a $\mathbb{N}$, tenemos:
+\begin{align}
+k_{\mathbb{N}}^2 + l_{\mathbb{N}}^2 &= T, \label{eq:nat1}\\
+9 k_{\mathbb{N}}^2 + l_{\mathbb{N}}^2 &= g_{\mathbb{N}}^2. \label{eq:nat2}
+\end{align}
+Restando~\eqref{eq:nat1} de~\eqref{eq:nat2} resulta $g_{\mathbb{N}}^2 \ge T$ y
+\[
+g_{\mathbb{N}}^2 - T = 8 k_{\mathbb{N}}^2.
+\]
+Por tanto:
+\begin{enumerate}
+\item Como $g_{\mathbb{N}}$ es impar y $17 \nmid g$ implica $g_{\mathbb{N}} \bmod 17 \neq 0$, la primera guarda de \path{okPar} es falsa.
+\item Como $g_{\mathbb{N}}^2 \ge T$, la segunda guarda ($g_{\mathbb{N}}^2 < T$) es falsa.
+\item Como $g_{\mathbb{N}}^2 - T = 8 k_{\mathbb{N}}^2$, el residuo módulo $8$ es $0$, por lo que la tercera guarda es falsa y el cociente exacto es $k_2 = (g_{\mathbb{N}}^2 - T)/8 = k_{\mathbb{N}}^2$.
+\item De~\eqref{eq:nat1} se sigue $k_2 = k_{\mathbb{N}}^2 \le T$, luego la cuarta guarda ($T < k_2$) es falsa y $T - k_2 = l_{\mathbb{N}}^2$.
+\end{enumerate}
+En consecuencia, la evaluación de $\mathrm{okPar}(N, g_{\mathbb{N}}) = \mathrm{true}$ se reduce a
+\[
+\neg\bigl(\mathrm{esPosibleSq}(k_{\mathbb{N}}^2) \land \mathrm{esPosibleSq}(l_{\mathbb{N}}^2)\bigr) = \mathrm{true}.
+\]
+Sin embargo, el Paso~1 garantiza $\mathrm{esPosibleSq}(k_{\mathbb{N}}^2) = \mathrm{true}$ y $\mathrm{esPosibleSq}(l_{\mathbb{N}}^2) = \mathrm{true}$, lo que produce la contradicción $\mathrm{false} = \mathrm{true}$.
+
+Para el \textbf{Motor~2}, dado $1 \le j \le 102$ y $|g| = 83\,521 + 4j^2$ con $17 \nmid g$, observamos que $83\,521 + 4j^2 = 83\,521 + 2(2j^2)$ es impar, y el Motor~1 entrega $\mathrm{okPar}(6\,034\,961, |g|) = \mathrm{true}$. Aplicando \path{contra_de_okPar} se obtiene \texttt{False}. $\square$
+
+\section{Paso 4: Obstrucción 2-ádica universal módulo 128 (Motor 3)}
+
+El análisis exacto en SymPy reveló que los $96$ índices con $17 \nmid j$ fallan ya el primer módulo $m = 16$. Demostramos ahora el resultado más fuerte del Motor~3, válido para \textbf{todo} $j \in \mathbb{Z}$ sin ninguna cota superior y sin asumir $17 \nmid g_j$.
+
+\medskip
+\noindent\textbf{Paso 4.1 (Cuadrados enteros módulo $16$).}
+Para todo $k \in \mathbb{Z}$, escribiendo $k = 16q + r$ con $0 \le r < 16$,
+\[
+k^2 = r^2 + 16\, q(16q + 2r) \equiv r^2 \pmod{16}.
+\]
+Evaluando $r^2 \bmod 16$ para $r \in \{0, 1, \dots, 15\}$ se verifica exhaustivamente que
+\[
+k^2 \bmod 16 \in \{0, 1, 4, 9\}.
+\]
+
+\noindent\textbf{Paso 4.2 (Reducción exacta de $(83\,521 + 4j^2)^2 - 289 \cdot 6\,034\,961$ módulo $128$).}
+Sea $T = 289 \cdot 6\,034\,961 = 1\,744\,103\,729$. Para todo entero $j \in \mathbb{Z}$, escribimos $j = 8q + r$ con $q = \lfloor j/8 \rfloor$ y $r = j \bmod 8 \in \{0, 1, 2, 3, 4, 5, 6, 7\}$. Entonces
+\[
+j^2 = (8q + r)^2 = r^2 + 16\, q(4q + r),
+\]
+de donde
+\[
+83\,521 + 4j^2 = (83\,521 + 4r^2) + 64\, q(4q + r).
+\]
+Elevando al cuadrado y restando $T$, obtenemos la identidad polinomial exacta en $\mathbb{Z}$:
+\[
+(83\,521 + 4j^2)^2 - T = \bigl((83\,521 + 4r^2)^2 - T\bigr)
++ 128\, q(4q + r)\bigl(83\,521 + 4r^2 + 32\, q(4q + r)\bigr).
+\]
+Por consiguiente, $\bigl((83\,521 + 4j^2)^2 - T\bigr) \bmod 128 = \bigl((83\,521 + 4r^2)^2 - T\bigr) \bmod 128$. Evaluando las ocho clases de $r \bmod 8$:
+
+\begin{center}
+\tablacaption{Tabla 1: Evaluación completa de las ocho clases $r = j \bmod 8$ módulo $128$ y módulo $16$.}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{r r r r r}
+\hline
+$r = j \bmod 8$ & $83\,521 + 4r^2$ & $((83\,521 + 4r^2)^2 - T) \bmod 128$ & $k_2 \bmod 16$ & ¿En $\{0,1,4,9\}$? \\
+\hline
+0 & 83\,521 & 80  & 10 & No \\
+1 & 83\,525 & 104 & 13 & No \\
+2 & 83\,537 & 112 & 14 & No \\
+3 & 83\,557 & 40  & 5  & No \\
+4 & 83\,585 & 80  & 10 & No \\
+5 & 83\,621 & 40  & 5  & No \\
+6 & 83\,665 & 112 & 14 & No \\
+7 & 83\,717 & 104 & 13 & No \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Paso 4.3 (Contradicción).}
+Si existieran enteros $(j, K_1, L_1) \in \mathbb{Z}^3$ con $K_1^2 + L_1^2 = T$ y $9 K_1^2 + L_1^2 = (83\,521 + 4j^2)^2$, entonces
+\[
+8 K_1^2 = (83\,521 + 4j^2)^2 - T.
+\]
+Por el Paso~4.2, $(8 K_1^2) \bmod 128 \in \{40, 80, 104, 112\}$, lo cual implica $K_1^2 \bmod 16 \in \{5, 10, 13, 14\}$. Pero el Paso~4.1 exige $K_1^2 \bmod 16 \in \{0, 1, 4, 9\}$, una contradicción inmediata. Queda demostrado el Motor~3. $\square$
+
+\section{Paso 5: Necesidad de hipótesis, tablas verificadas y Motor 4}
+
+Para confirmar que ninguna hipótesis del puente \path{contra_de_okPar} es superflua y documentar la estructura aritmética completa del superviviente $N_* = 6\,034\,961$, establecemos cuatro hechos exactos:
+\begin{enumerate}
+\item \textbf{Necesidad de $17 \nmid g$:} Tomando $N = 1$, $g = 17$, $K_1 = 0$ y $L_1 = 17$, se cumplen $0^2 + 17^2 = 289 \cdot 1$ y $9 \cdot 0^2 + 17^2 = 17^2$, y simultáneamente $\mathrm{okPar}(1, 17) = \mathrm{true}$ porque $17 \bmod 17 = 0$ activa el cortocircuito inicial. Sin la condición $17 \nmid g$, \path{contra_de_okPar} sería falso.
+\item \textbf{Paridad universal de Fórmula~2:} Para todo $j \in \mathbb{N}$, $83\,521 + 4j^2 = 83\,521 + 2(2j^2) \equiv 1 \pmod 2$.
+\item \textbf{Extremos del rango $1 \le j \le 102$:} $g_1 = 83\,521 + 4 = 83\,525$ y $g_{102} = 83\,521 + 4 \cdot 10\,404 = 125\,137 \le 125\,287$.
+\item \textbf{Estructura de $N_* = 6\,034\,961$:} $6\,034\,961 = 593 \times 10\,177$, donde ambos factores son primos congruentes con $1 \pmod 8$ ($593 = 8 \cdot 74 + 1$, $10\,177 = 8 \cdot 1\,272 + 1$), y $T = 289 \cdot 6\,034\,961 = 1\,744\,103\,729 \equiv 49 \pmod{128}$.
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla 2: Distribución completa de los $102$ índices $1 \le j \le 102$ en \texttt{okF2 6034961} (SymPy).}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l r l}
+\hline
+Categoría de índice $j \in \{1, \dots, 102\}$ & Cantidad & Detalle aritmético exacto \\
+\hline
+Divisible por $17$ ($17 \mid g_j$, cortocircuito en \path{okPar}) & 6  & $j \in \{17, 34, 51, 68, 85, 102\}$ \\
+Par ($2 \mid g_j$) o $g_j^2 < T$ o $8 \nmid (g_j^2 - T)$ o $k_2 > T$ & 0  & Ninguno; $83\,525 \le g_j \le 125\,137$ \\
+Rechazado por $m = 16$ ($k_2 \bmod 16 \in \{5,10,13,14\}$) & 96 & Todos los $j$ con $17 \nmid j$ \\
+Supervivientes de \path{okF2} & 0  & Cierre completo $102/102$ \\
+\hline
+\end{tabular}
+\end{center}
+
+Además, en los $96$ índices con $17 \nmid j$, otros módulos de $\mathcal{M}$ también producen rechazos redundantes sobre $k_2$: $m = 5$ ($39$ veces), $m = 7$ ($14$), $m = 11$ ($18$), $m = 13$ ($36$), $m = 19$ ($36$), $m = 23$ ($61$), $m = 29$ ($57$), $m = 31$ ($34$) y $m = 37$ ($37$), lo que refuerza la robustez del filtro.
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete autocontenido en Lean~4.36.0 + Mathlib consta de dos archivos fuente compilados en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}, \texttt{LEAN\_ACTIVOS: 0}):
+\begin{itemize}
+\item \path{Teorema1025CertF26034961.lean}: contiene las definiciones puras y el Teorema~\#1025 (\path{cert_F2_6034961}), compilado con \texttt{EXIT\_CODE\_1 = 0} y \textbf{0 axiomas}.
+\item \path{Teorema1025CertF26034961Verificado.lean}: contiene los cuatro motores y el Teorema Maestro (\path{teorema_1025_maestro_cert_F2_6034961}), compilado con \texttt{EXIT\_CODE\_2 = 0}, cero advertencias, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y únicamente axiomas estándar.
+\end{itemize}
+
+\begin{center}
+\tablacaption{Tabla 3: Resumen de declaraciones verificadas con \texttt{\#print axioms} en Lean~4.36.0.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{6.2cm} p{4.8cm} p{4.1cm}}
+\hline
+Declaración & Rol en la demostración & Axiomas reportados \\
+\hline
+\path{cert_F2_6034961} & Teorema \#1025 (Paso~2) & 0 axiomas \\
+\path{motor1_sonido_qr_y_allRange_1025} & Pasos~1 y~2 & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor2_puente_exclusion_F2_6034961_1025} & Paso~3 (puente finito) & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor3_obstruccion_universal_mod128_1025} & Paso~4 ($\forall j \in \mathbb{Z}$ mod $128$) & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor4_necesidad_hipotesis_y_contraste_1025} & Paso~5 (necesidad y datos) & \texttt{propext}, \texttt{Quot.sound} \\
+\path{teorema_1025_maestro_cert_F2_6034961} & Conjunción maestra & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Cierre de alcance.}
+Queda formalmente certificada tanto la verificación finita original \path{cert_F2_6034961} ($1 \le j \le 102$) como su fortalecimiento algebraico universal módulo $128$ ($\forall j \in \mathbb{Z}$) sobre el superviviente $N_* = 6\,034\,961$. El cierre global de $N_3$ y la existencia o imposibilidad de un cuadrado mágico $9/9$ con $\omega(E) \ge 4$ permanecen como objetivos abiertos de investigación en MILO.
+
+\end{document}

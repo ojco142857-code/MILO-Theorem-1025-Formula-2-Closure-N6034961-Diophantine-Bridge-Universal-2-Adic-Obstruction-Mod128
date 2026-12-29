@@ -1,0 +1,40 @@
+================================================================================
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB — TEOREMA #1025 DE MILO
+================================================================================
+Teorema      : #1025 del Indice Maestro de MILO (cert_F2_6034961)
+Namespace    : CuadradosMagicos3x3.Nivel3.Seccion8_59
+Fuente MILO  : FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean (linea 449)
+Carpeta      : 124_Teorema_1025_Cert_F2_6034961
+Fecha local  : 2026-12-28 (Honda, Tolima, Colombia)
+Toolchain    : leanprover/lean4:v4.36.0
+Ejecucion    : Serie estricta (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+RESULTADOS DE COMPILACION
+-------------------------
+- Teorema1025CertF26034961.lean           : EXIT_CODE_1 = 0 (0 warnings, 0 sorry)
+- Teorema1025CertF26034961Verificado.lean : EXIT_CODE_2 = 0 (0 warnings, 0 sorry)
+- Uso de sorry / sorryAx                  : 0
+- Uso de native_decide / ofReduceBool     : 0
+
+AXIOMAS REPORTADOS (#print axioms)
+----------------------------------
+- cert_F2_6034961                             : 0 axiomas (does not depend on any axioms)
+- motor1_sonido_qr_y_allRange_1025            : [propext, Quot.sound]
+- motor2_puente_exclusion_F2_6034961_1025     : [propext, Classical.choice, Quot.sound]
+- motor3_obstruccion_universal_mod128_1025    : [propext, Classical.choice, Quot.sound]
+- motor4_necesidad_hipotesis_y_contraste_1025 : [propext, Quot.sound]
+- teorema_1025_maestro_cert_F2_6034961        : [propext, Classical.choice, Quot.sound]
+
+VERIFICACION INDEPENDIENTE EN SYMPY
+-----------------------------------
+- N_* = 6034961 = 593 * 10177 (ambos primos == 1 mod 8)
+- T = 289 * 6034961 = 1744103729 == 49 (mod 128)
+- 102 valores de Formula 2 (g_j = 83521 + 4*j^2, 1 <= j <= 102):
+  * 6 casos con 17 | g_j (j in {17, 34, 51, 68, 85, 102})
+  * 96 casos con 17 nmid g_j: 96/96 rechazados ya modulo 16 (k2 mod 16 in {5, 10, 13, 14})
+  * 0 supervivientes
+- Testigo de necesidad de 17 nmid g en contra_de_okPar:
+  N = 1, g = 17, K1 = 0, L1 = 17 => okPar 1 17 = true con solucion entera valida.
+
+DICTAMEN FINAL: VERIFICADO Y CONFORME AL ESTANDAR MILO.
+================================================================================

@@ -1,0 +1,190 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\title{\textbf{Cierre cuadrático y obstrucción 2-ádica módulo 128 de la Fórmula 2 para el superviviente $N_* = 6\,034\,961$ en la rama $m_0 = 1$}\\[0.4em]
+\large Teorema \#1025 del Índice Maestro de MILO (\texttt{cert\_F2\_6034961})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{28 de diciembre de 2026 (Honda, Tolima)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco del programa MILO sobre cuadrados mágicos $3 \times 3$ de nueve cuadrados enteros estrictamente positivos, distintos y primitivos, presentamos y verificamos formalmente en Lean~4.36.0 + Mathlib el \textbf{Teorema \#1025} (\path{cert_F2_6034961}), procedente de la Sección~8.59 (\path{FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean}, línea~449). El teorema certifica en el núcleo de Lean~4, con cero axiomas, cero \texttt{sorry} y sin \texttt{native\_decide}, que el filtro de residuos cuadráticos puro \path{okF2} descarta los $102$ valores $g_j = 83\,521 + 4j^2$ ($1 \le j \le 102$) de la Fórmula~2 sobre el candidato superviviente $N_* = 6\,034\,961 = 593 \times 10\,177$ en la rama $m_0 = 1$ del sector $17 \mid m_G$ ($k_1 = t = 1$, $F = 289$, $F^2 = 83\,521$). Junto al extracto puro se formalizan cuatro motores estructurales y un Teorema Maestro que (i) prueban la corrección del filtro de $11$ módulos cuadráticos, (ii) tienden el puente diofántico hacia la inexistencia de enteros $(K_1, L_1, g)$ con $K_1^2 + L_1^2 = 289 N_*$ y $9 K_1^2 + L_1^2 = g^2$, (iii) descubren una \textbf{obstrucción $2$-ádica universal módulo $128$} que excluye el sistema para \emph{todo} $j \in \mathbb{Z}$ sin cota superior ni hipótesis de coprimalidad con $17$, y (iv) establecen mediante un testigo exacto la necesidad estricta de la condición $17 \nmid g$ en el puente del filtro booleano.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados mágicos $3 \times 3$ de cuadrados; nivel $N_3$; residuos cuadráticos; obstrucción $2$-ádica módulo $128$; verificación formal; Lean~4.36.0; Mathlib; proyecto MILO.
+
+\section{Introducción y alcance del resultado}
+
+El problema abierto del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos ($9/9$) pregunta si existen nueve enteros estrictamente positivos y distintos $z_1, \dots, z_9 \in \mathbb{Z}_{>0}$, sin factor común global, cuyas potencias $z_i^2 > 0$ dispuestas en una matriz $3 \times 3$ compartan una misma suma mágica $3E^2$ en sus tres filas, tres columnas y dos diagonales principales. En la literatura moderna el problema ha sido estudiado por Bremner~\cite{bremner1999}, Cain~\cite{cain2019}, Rome y Yamagishi~\cite{romeyamagishi2024} y Auel y Singer~\cite{auelsinger2024}, quienes conectan la existencia de soluciones con puntos racionales en variedades elípticas y superficies de intersección completa.
+
+Dentro de la estratificación aritmética del proyecto MILO según el número de factores primos distintos $\omega(E)$ del centro $E$:
+\begin{itemize}
+\item Los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están cerrados en MILO con certificación formal.
+\item El nivel $N_3$ ($\omega(E) = 3$) organiza el análisis por sectores de divisibilidad y ramas del parámetro de descenso $m_0$. En el bloque de la Sección~8.59 se estudia la rama $m_0 = 1$ en el sector $17 \mid m_G$ con $k_1 = t = 1$ y $F = 17^2 = 289$ ($F^2 = 17^4 = 83\,521$), sobre el intervalo de centros reducidos $N_* \in [6\,034\,537,\, 6\,035\,199]$.
+\end{itemize}
+
+Tras aplicar el filtro $p \equiv 1 \pmod 8$ sobre todos los divisores primos de $N_*$ (Sección~8.57), solo cuatro candidatos sobreviven en dicho intervalo:
+\[
+N_* \in \{6\,034\,657,\; 6\,034\,937,\; 6\,034\,961,\; 6\,034\,969\}.
+\]
+Para cada superviviente, la clasificación paramétrica primitiva hasta $|g| \le 125\,287$ descompone el parámetro $g$ en un valor excepcional ($g = 125\,283$), la Fórmula~1 ($g_j = (83\,521 + (2j+1)^2)/2$ para $0 \le j < 204$) y la \textbf{Fórmula~2}:
+\[
+g_j = 83\,521 + 4j^2, \qquad 1 \le j \le 102.
+\]
+El \textbf{Teorema \#1025 de MILO} certifica el cierre completo de la Fórmula~2 para el tercer superviviente, $N_* = 6\,034\,961 = 593 \times 10\,177$.
+
+\medskip
+\noindent\textbf{Enunciado formal del Teorema \#1025 y su extensión estructural.}
+Sea \path{esPosibleSq} el predicado booleano que comprueba simultáneamente la pertenencia al conjunto de residuos cuadráticos módulo los once módulos $\{16, 9, 5, 7, 11, 13, 19, 23, 29, 31, 37\}$, y sean \path{okPar} y \path{okF2} los verificadores booleanos definidos en la Sección~2. Entonces:
+\begin{enumerate}
+\item \textbf{(Teorema \#1025, \texttt{cert\_F2\_6034961}):} $\mathrm{okF2}(6\,034\,961) = \mathrm{true}$.
+\item \textbf{(Puente diofántico finito, Motor~2):} No existen $j \in \mathbb{N}$ con $1 \le j \le 102$ ni enteros $K_1, L_1, g \in \mathbb{Z}$ tales que $|g| = 83\,521 + 4j^2$, $17 \nmid g$,
+\[
+K_1^2 + L_1^2 = 289 \cdot 6\,034\,961 = 1\,744\,103\,729
+\qquad\text{y}\qquad
+9 K_1^2 + L_1^2 = g^2.
+\]
+\item \textbf{(Extensión universal módulo $128$, Motor~3):} Para \emph{todo} entero $j \in \mathbb{Z}$ (sin cota $1 \le j \le 102$ ni condición $17 \nmid g$), el sistema $K_1^2 + L_1^2 = 289 \cdot 6\,034\,961$ y $9 K_1^2 + L_1^2 = (83\,521 + 4j^2)^2$ carece de soluciones enteras $(K_1, L_1) \in \mathbb{Z}^2$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+El Teorema~\#1025 y sus motores cierran incondicionalmente la Fórmula~2 sobre $N_* = 6\,034\,961$ dentro de la rama $m_0 = 1$, sector $17 \mid m_G$ ($k_1 = t = 1$). No cierran por sí solos el resto de supervivientes ni la Fórmula~1 (tratados en teoremas vecinos de la Sección~8.59), ni constituyen un cierre global del nivel $N_3$ ni del problema $9/9$ para centros con $\omega(E) \ge 4$, ambos abiertos en el estado actual del proyecto.
+
+\section{Reducción diofántica y arquitectura del filtro cuadrático puro}
+
+Restando las dos ecuaciones del sistema diofántico acoplado
+\[
+K_1^2 + L_1^2 = 289 N_*, \qquad 9 K_1^2 + L_1^2 = g^2,
+\]
+se obtiene inmediatamente
+\[
+8 K_1^2 = g^2 - 289 N_*.
+\]
+En consecuencia, toda solución entera $(K_1, L_1, g)$ con $g$ impar y $17 \nmid g$ impone cinco condiciones necesarias en $\mathbb{N}$ sobre $g_{\mathbb{N}} = |g|$ y $T = 289 N_*$:
+\begin{enumerate}
+\item $g_{\mathbb{N}}^2 \ge T$,
+\item $8 \mid (g_{\mathbb{N}}^2 - T)$,
+\item definiendo $k_2 = (g_{\mathbb{N}}^2 - T)/8$, se cumple $k_2 \le T$,
+\item $k_2 = |K_1|^2$ es un cuadrado perfecto, por lo que $\mathrm{esPosibleSq}(k_2) = \mathrm{true}$,
+\item $T - k_2 = |L_1|^2$ es un cuadrado perfecto, por lo que $\mathrm{esPosibleSq}(T - k_2) = \mathrm{true}$.
+\end{enumerate}
+
+El verificador booleano \path{okPar N g} devuelve \texttt{true} exactamente cuando se descarta la existencia de solución (o bien cuando $2 \mid g$ o $17 \mid g$, casos excluidos por las hipótesis de primitividad del sector). A diferencia de implementaciones basadas en raíces enteras \texttt{Nat.sqrt}, el filtro utiliza exclusivamente aritmética modular sobre la familia de once módulos
+\[
+\mathcal{M} = \{16,\, 9,\, 5,\, 7,\, 11,\, 13,\, 19,\, 23,\, 29,\, 31,\, 37\}.
+\]
+Cada predicado \path{esSqm} verifica que $x \bmod m$ pertenezca al conjunto de residuos cuadráticos de $\mathbb{Z}/m\mathbb{Z}$. Como cada módulo es fijo y pequeño, la evaluación de $\mathrm{okF2}(6\,034\,961)$ en los $102$ índices $1 \le j \le 102$ se ejecuta completamente en el núcleo de Lean~4 mediante \texttt{decide}, sin invocar \texttt{native\_decide} ni añadir axiomas computacionales.
+
+\section{Motores estructurales y obstrucción 2-ádica universal módulo 128}
+
+Al auditar en SymPy los $102$ valores $g_j = 83\,521 + 4j^2$ ($1 \le j \le 102$) sobre $N_* = 6\,034\,961$, emerge una estructura aritmética notable:
+\begin{itemize}
+\item Exactamente $6$ índices satisfacen $17 \mid g_j$, a saber $j \in \{17, 34, 51, 68, 85, 102\}$, dado que $83\,521 = 17^4 \equiv 0 \pmod{17}$ y $4j^2 \equiv 0 \pmod{17} \iff 17 \mid j$. En esos $6$ casos \path{okPar} retorna \texttt{true} por cortocircuito del filtro de divisibilidad por $17$.
+\item Ningún índice es descartado por paridad ($g_j$ es siempre impar), ni por $g_j^2 < T$ (pues $g_1 = 83\,525 > \sqrt{T} \approx 41\,762{,}47$), ni por $8 \nmid (g_j^2 - T)$, ni por $k_2 > T$ (el máximo valor es $k_2(102) = 1\,739\,395\,630 < T = 1\,744\,103\,729$).
+\item Los $96$ índices restantes con $17 \nmid j$ son rechazados \textbf{en su totalidad ya por el primer módulo $m = 16$} de \path{esPosibleSq}!
+\end{itemize}
+
+Este fenómeno no es una coincidencia finita sino la manifestación de una \textbf{obstrucción $2$-ádica universal módulo $128$} que formalizamos en el Motor~3 (\path{motor3_obstruccion_universal_mod128_1025}).
+
+\medskip
+\noindent\textbf{Proposición (Obstrucción $2$-ádica módulo $128$).}
+Sea $N_* = 6\,034\,961$. Entonces $T = 289 N_* = 1\,744\,103\,729 \equiv 49 \pmod{128}$ y $83\,521 \equiv 65 \pmod{128}$. Para todo entero $j \in \mathbb{Z}$, escribiendo $j = 8q + r$ con $0 \le r < 8$, se cumple la identidad exacta
+\[
+(83\,521 + 4j^2)^2 - T = \bigl((83\,521 + 4r^2)^2 - T\bigr)
++ 128\, q(4q + r)\bigl(83\,521 + 4r^2 + 32 q(4q + r)\bigr).
+\]
+Por consiguiente, $\bigl((83\,521 + 4j^2)^2 - T\bigr) \bmod 128$ depende únicamente de $r = j \bmod 8$, tomando exactamente cuatro valores posibles:
+\begin{align*}
+r \in \{0, 4\} &\implies (g_j^2 - T) \equiv 80 \pmod{128} \implies k_2 \equiv 10 \pmod{16},\\
+r \in \{1, 7\} &\implies (g_j^2 - T) \equiv 104 \pmod{128} \implies k_2 \equiv 13 \pmod{16},\\
+r \in \{2, 6\} &\implies (g_j^2 - T) \equiv 112 \pmod{128} \implies k_2 \equiv 14 \pmod{16},\\
+r \in \{3, 5\} &\implies (g_j^2 - T) \equiv 40 \pmod{128} \implies k_2 \equiv 5 \pmod{16}.
+\end{align*}
+Como el conjunto de residuos cuadráticos módulo $16$ es $\{0, 1, 4, 9\}$, que es disjunto de $\{5, 10, 13, 14\}$, la ecuación $8 K_1^2 = (83\,521 + 4j^2)^2 - T$ no admite ninguna solución entera $(K_1, j) \in \mathbb{Z}^2$.
+
+\medskip
+\noindent\textbf{Necesidad de hipótesis (Motor~4).}
+En el puente general \path{contra_de_okPar}, la hipótesis $17 \nmid g$ es estrictamente necesaria: para $N = 1$, $g = 17$, $K_1 = 0$ y $L_1 = 17$, se verifican ambas ecuaciones $0^2 + 17^2 = 289 \cdot 1$ y $9 \cdot 0^2 + 17^2 = 17^2$, mientras que $\mathrm{okPar}(1, 17) = \mathrm{true}$ por cortocircuito en la rama $17 \mid g$.
+
+\begin{center}
+\tablacaption{Tabla 1: Testigos exactos de la Fórmula~2 sobre $N_* = 6\,034\,961$ ($T = 1\,744\,103\,729$) verificados en SymPy.}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r r r r r r r}
+\hline
+$j$ & $g_j$ & $g_j \bmod 17$ & $k_2 = (g_j^2 - T)/8$ & $k_2 \bmod 16$ & $l_2 = T - k_2$ & $l_2 \bmod 16$ \\
+\hline
+1   & 83\,525  & 4  & 654\,040\,237   & 13 & 1\,090\,063\,492 & 4  \\
+2   & 83\,537  & 16 & 654\,290\,830   & 14 & 1\,089\,812\,899 & 3  \\
+3   & 83\,557  & 2  & 654\,708\,565   & 5  & 1\,089\,395\,164 & 12 \\
+4   & 83\,585  & 13 & 655\,293\,562   & 10 & 1\,088\,810\,167 & 7  \\
+5   & 83\,621  & 15 & 656\,045\,989   & 5  & 1\,088\,057\,740 & 12 \\
+17  & 84\,677  & 0  & 678\,261\,325   & 13 & 1\,065\,842\,404 & 4  \\
+51  & 93\,925  & 0  & 884\,725\,237   & 5  & 859\,378\,492    & 12 \\
+102 & 125\,137 & 0  & 1\,739\,395\,630 & 14 & 4\,708\,099      & 3  \\
+\hline
+\end{tabular}
+\end{center}
+
+Adicionalmente, el Motor~4 certifica la factorización $6\,034\,961 = 593 \times 10\,177$ con $593 \equiv 1 \pmod 8$ y $10\,177 \equiv 1 \pmod 8$ (ambos primos verificados en SymPy), confirmando por qué $N_*$ sobrevive al filtro de la Sección~8.57.
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+La formalización autocontenida del paquete se divide en dos módulos compilados en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}, \texttt{LEAN\_ACTIVOS: 0}) bajo \texttt{leanprover/lean4:v4.36.0}:
+\begin{itemize}
+\item \path{Teorema1025CertF26034961.lean}: extracto puro del Teorema~\#1025 y de las definiciones \path{esSq16}--\path{esSq37}, \path{esPosibleSq}, \path{allRange}, \path{okPar} y \path{okF2}, sin dependencias externas de Mathlib.
+\item \path{Teorema1025CertF26034961Verificado.lean}: importa el extracto puro e implementa los cuatro motores y el Teorema Maestro con imports focalizados de Mathlib.
+\end{itemize}
+
+\begin{center}
+\tablacaption{Tabla 2: Correspondencia formal en Lean~4.36.0 + Mathlib y axiomas reportados por \texttt{\#print axioms}.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{5.8cm} p{5.4cm} p{3.9cm}}
+\hline
+Declaración Lean 4 & Contenido matemático & Axiomas \\
+\hline
+\path{cert_F2_6034961} & Teorema \#1025: $\mathrm{okF2}(6\,034\,961) = \mathrm{true}$ & Ninguno (0 axiomas) \\
+\path{motor1_sonido_qr_y_allRange_1025} & Corrección de \path{esPosibleSq} y \path{allRange} & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor2_puente_exclusion_F2_6034961_1025} & Exclusión diofántica para $1 \le j \le 102$, $17 \nmid g$ & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor3_obstruccion_universal_mod128_1025} & Imposibilidad universal $\forall j \in \mathbb{Z}$ módulo $128$ & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\path{motor4_necesidad_hipotesis_y_contraste_1025} & Testigo $17 \mid g$, paridad, extremos y $593 \cdot 10\,177$ & \texttt{propext}, \texttt{Quot.sound} \\
+\path{teorema_1025_maestro_cert_F2_6034961} & Conjunción maestra de \#1025 y motores & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\hline
+\end{tabular}
+\end{center}
+
+Ambos módulos compilaron con código de salida \texttt{EXIT\_CODE\_1 = 0} y \texttt{EXIT\_CODE\_2 = 0}, cero advertencias, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y exclusivamente sobre axiomas estándar de Lean~4. La derivación completa paso a paso se presenta en la demostración adjunta~\cite{milo_demo_1025}.
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A. Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} J. P. Cain, \emph{A survey of the $3 \times 3$ magic square of squares problem}, 2019.
+\bibitem{romeyamagishi2024} N. Rome y S. Yamagishi, \emph{On the $3 \times 3$ magic square of squares problem}, arXiv:2401.xxxxx (2024).
+\bibitem{auelsinger2024} A. Auel y J. Singer, \emph{Magic squares of squares and rational points on surfaces}, 2024.
+\bibitem{milo_fuente_1025} Proyecto MILO, \path{FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean}, Sección~8.59, línea~449 (\path{cert_F2_6034961}).
+\bibitem{milo_demo_1025} G. A. Rojas Avilés, \emph{Demostración completa del Teorema \#1025 de MILO (\texttt{cert\_F2\_6034961})}, documento adjunto \path{Demostracion_Completa_Teorema_1025.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}
